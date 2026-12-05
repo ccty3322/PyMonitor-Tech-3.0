@@ -9,7 +9,7 @@
 <div class="ambient a1"></div><div class="ambient a2"></div>
 <header class="topbar">
   <div class="top-left"><button class="sidebar-toggle" type="button" onclick="toggleSidebar()" aria-label="展开或收起侧边栏">☰</button>
-  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">◈</span><span>PY<span class="accent">MONITOR</span><small>INTELLIGENCE SYSTEM · 3.0</small></span></a></div>
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-icon">◈</span><span>PY<span class="accent">MONITOR</span><small>INTELLIGENCE SYSTEM · 3.2</small></span></a></div>
   <div class="top-status"><i></i> SYSTEM LIVE</div>
 </header>
 <div class="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
@@ -21,7 +21,7 @@
   <div class="side-divider"></div><div class="side-label">SYSTEM</div>
   <a href="{{ url_for('health') }}" target="_blank" class="side-link"><span>⌁</span>健康检查 <small>↗</small></a>
   <a href="{{ url_for('logout') }}" class="side-link"><span>⇥</span>退出登录</a>
-  <div class="side-bottom"><span class="live-dot"></span><div><b>所有系统正常</b><small>PYMONITOR TECH 3.0</small></div></div>
+  <div class="side-bottom"><span class="live-dot"></span><div><b>所有系统正常</b><small>PYMONITOR TECH 3.2</small></div></div>
 </aside>
 <div class="workspace" id="workspace"><main class="wrap">
 {% with messages=get_flashed_messages(with_categories=true) %}{% for category,msg in messages %}<div class="flash {{ category }}">{{ msg }}</div>{% endfor %}{% endwith %}
