@@ -29,7 +29,6 @@
         </div>
     </section>
 
-
     <!-- 统计数据 -->
     <section class="stats dashboard-stats">
 
@@ -75,7 +74,6 @@
 
     </section>
 
-
     <!-- 监控项目标题 -->
     <section class="section-head inventory-heading">
         <div>
@@ -89,7 +87,6 @@
             {{ counts.total }} 项服务
         </div>
     </section>
-
 
     <!-- 添加监控 -->
     <section class="panel add-panel dashboard-add">
@@ -140,7 +137,6 @@
 
         </form>
     </section>
-
 
     <!-- 监控卡片 -->
     <section class="monitor-list dashboard-monitor-list">
@@ -193,7 +189,6 @@
                     </div>
                 </div>
 
-
                 <!-- 状态与可用率 -->
                 <div class="availability">
 
@@ -242,7 +237,6 @@
 
             </div>
 
-
             <!-- 最近检测历史 -->
             <div class="history-section">
 
@@ -254,7 +248,7 @@
                 <div class="history-strip"
                      aria-label="最近检测历史">
 
-                    {% set bars = history.get(m.id, [])[-36:]|reverse %}
+                    {% set bars = history.get(m.id, [])[-36:]|reverse|list %}
 
                     {% for item in bars %}
                     <span class="history-bar {{ item.status }}"
@@ -277,7 +271,6 @@
                 </div>
 
             </div>
-
 
             <!-- 底部信息 -->
             <div class="card-foot">
@@ -326,7 +319,6 @@
                 </a>
 
             </div>
-
 
             <!-- 操作区域 -->
             <div class="monitor-actions">
@@ -382,7 +374,6 @@
 
             </div>
 
-
             <!-- 修改名称表单 -->
             <form class="hidden-form"
                   id="rename-{{ m.id }}"
@@ -406,7 +397,6 @@
         {% endfor %}
 
     </section>
-
 
     <!-- 最近故障 -->
     <section class="incidents-section">
