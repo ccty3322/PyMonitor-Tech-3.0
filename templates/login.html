@@ -1,1 +1,365 @@
-{% extends "base.html" %}{% block title %}登录 · PyMonitor{% endblock %}{% block content %}<section class="login-shell"><div class="eyebrow">SECURE ACCESS / 01</div><h1>欢迎回来<span class="accent">.</span></h1><p class="muted">登录 PyMonitor 智能监控控制台</p><form method="post" class="panel form"><label>管理员账号</label><input name="username" autocomplete="username" required placeholder="admin"><label>登录密码</label><input name="password" type="password" autocomplete="current-password" required placeholder="请输入密码"><button class="btn primary full">进入控制台 <span>↗</span></button></form><div class="tiny muted">SECURE MONITORING CONSOLE</div></section>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}登录 · PyMonitor{% endblock %}
+
+{% block content %}
+
+<section class="login-shell login-page">
+
+  <div class="login-decoration">
+    <div class="login-orbit orbit-one"></div>
+    <div class="login-orbit orbit-two"></div>
+    <div class="login-glow"></div>
+    <div class="login-symbol">◈</div>
+  </div>
+
+  <div class="login-content">
+
+    <div class="login-brand">
+      <span class="brand-icon">◈</span>
+      <span>PyMonitor</span>
+    </div>
+
+    <div class="login-eyebrow">
+      <span class="login-pulse"></span>
+      SECURE ACCESS
+      <span class="login-version">/ 01</span>
+    </div>
+
+    <h1>欢迎回来<span class="accent">.</span></h1>
+
+    <p class="login-description">
+      登录 PyMonitor 智能监控控制台
+    </p>
+
+    <form method="post" class="panel form login-form">
+
+      <div class="login-field">
+        <label for="username">管理员账号</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">◎</span>
+          <input
+            id="username"
+            name="username"
+            type="text"
+            autocomplete="username"
+            required
+            placeholder="请输入管理员账号">
+        </div>
+      </div>
+
+      <div class="login-field">
+        <label for="password">登录密码</label>
+        <div class="login-input-wrap">
+          <span class="login-input-icon">◇</span>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required
+            placeholder="请输入登录密码">
+        </div>
+      </div>
+
+      <button type="submit" class="btn primary full login-submit">
+        <span>进入控制台</span>
+        <span class="login-arrow">↗</span>
+      </button>
+
+    </form>
+
+    <div class="login-footer">
+      <span class="login-footer-line"></span>
+      SECURE MONITORING CONSOLE
+      <span class="login-footer-line"></span>
+    </div>
+
+  </div>
+
+</section>
+
+<style>
+/* ===== 登录页面 ===== */
+
+.login-page {
+  position: relative;
+  width: 100%;
+  min-height: calc(100vh - 150px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 35px 15px;
+  overflow: hidden;
+}
+
+.login-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  margin-bottom: 38px;
+  color: #f1f5f9;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -.5px;
+}
+
+.login-brand .brand-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.login-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 2px;
+}
+
+.login-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px rgba(52,211,153,.8);
+}
+
+.login-version {
+  color: #64748b;
+}
+
+.login-content h1 {
+  margin: 18px 0 9px;
+  text-align: center;
+  color: #f1f5f9;
+  font-size: clamp(30px, 6vw, 39px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+}
+
+.login-description {
+  margin: 0 0 31px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.login-form {
+  padding: 29px 27px;
+  border-radius: 17px;
+  background: rgba(15,23,42,.78);
+  border: 1px solid rgba(148,163,184,.15);
+  box-shadow: 0 22px 65px rgba(0,0,0,.24);
+  backdrop-filter: blur(15px);
+}
+
+.login-field {
+  margin-bottom: 22px;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.login-input-wrap {
+  position: relative;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #64748b;
+  font-size: 19px;
+  pointer-events: none;
+}
+
+.login-input-wrap input {
+  width: 100%;
+  height: 48px;
+  box-sizing: border-box;
+  padding: 0 14px 0 43px;
+  border-radius: 10px;
+  outline: none;
+  color: #e2e8f0;
+  background: rgba(2,6,23,.42);
+  border: 1px solid rgba(148,163,184,.18);
+  font-size: 13px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.login-input-wrap input::placeholder {
+  color: #64748b;
+}
+
+.login-input-wrap input:focus {
+  border-color: rgba(34,211,238,.65);
+  box-shadow: 0 0 0 3px rgba(34,211,238,.09);
+}
+
+.login-submit {
+  width: 100%;
+  min-height: 49px;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+}
+
+.login-submit:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 25px rgba(34,211,238,.17);
+}
+
+.login-arrow {
+  font-size: 17px;
+}
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 27px;
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  white-space: nowrap;
+}
+
+.login-footer-line {
+  width: 30px;
+  height: 1px;
+  background: rgba(148,163,184,.2);
+}
+
+/* 登录页装饰 */
+.login-decoration {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.login-orbit {
+  position: absolute;
+  width: 430px;
+  height: 430px;
+  border: 1px solid rgba(34,211,238,.055);
+  border-radius: 50%;
+}
+
+.orbit-one {
+  transform: scale(1);
+}
+
+.orbit-two {
+  width: 570px;
+  height: 570px;
+  border-color: rgba(59,130,246,.045);
+}
+
+.login-glow {
+  position: absolute;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: rgba(34,211,238,.055);
+  filter: blur(80px);
+}
+
+.login-symbol {
+  position: absolute;
+  color: rgba(34,211,238,.025);
+  font-size: 350px;
+  font-weight: 900;
+}
+
+/* 登录页面不显示后台导航 */
+body:has(.login-page) .topbar,
+body:has(.login-page) .sidebar,
+body:has(.login-page) .sidebar-backdrop {
+  display: none !important;
+}
+
+body:has(.login-page) .workspace {
+  margin-left: 0 !important;
+  padding-top: 0 !important;
+}
+
+body:has(.login-page) .workspace .wrap {
+  max-width: none;
+  min-height: calc(100vh - 55px);
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body:has(.login-page) .workspace footer {
+  border-top: 1px solid rgba(148,163,184,.08);
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    min-height: calc(100vh - 115px);
+    padding: 25px 10px;
+  }
+
+  .login-content {
+    max-width: 390px;
+  }
+
+  .login-brand {
+    margin-bottom: 30px;
+  }
+
+  .login-form {
+    padding: 24px 19px;
+  }
+
+  .login-content h1 {
+    font-size: 31px;
+  }
+
+  .login-orbit {
+    width: 300px;
+    height: 300px;
+  }
+
+  .orbit-two {
+    width: 410px;
+    height: 410px;
+  }
+}
+</style>
+
+{% endblock %}
