@@ -1,1 +1,493 @@
-{% extends "base.html" %}{% block title %}服务状态 · PyMonitor{% endblock %}{% block content %}<div class="hero"><div><div class="eyebrow">PUBLIC STATUS PAGE</div><h1>服务运行<span class="accent">状态</span></h1><p class="muted">公开服务健康状态与最近检测时间。</p></div><span class="live-dot"></span></div><div class="monitor-list">{% for m in monitors %}<article class="monitor-card"><div class="status-orb {{ m.status }}"></div><div class="monitor-main"><b class="monitor-name">{{ m.name }}</b><div class="url">{{ m.target }}</div><div class="meta"><span>最近检测 {{ fmt_ts(m.last_check) }}</span><span>响应 {{ m.response_ms if m.response_ms is not none else '—' }} ms</span></div></div><div class="monitor-state"><b class="{{ m.status }}">{{ '在线' if m.status=='up' else '离线' if m.status=='down' else '检测中' }}</b></div></article>{% else %}<div class="panel empty">暂无公开监控项目</div>{% endfor %}</div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}服务状态 · PyMonitor{% endblock %}
+
+{% block content %}
+
+<div class="public-status-page">
+
+  <section class="public-status-hero">
+
+    <div class="public-status-heading">
+      <div class="eyebrow">
+        <span class="public-live-dot"></span>
+        PUBLIC STATUS PAGE
+      </div>
+
+      <h1>服务运行<span class="accent">状态</span></h1>
+
+      <p>公开服务健康状态与最近检测时间。</p>
+    </div>
+
+    <div class="public-live-indicator">
+      <span class="public-live-dot"></span>
+      <span>SERVICE MONITORING</span>
+    </div>
+
+  </section>
+
+  <section class="public-status-section">
+
+    <div class="public-status-section-heading">
+      <div>
+        <h2>服务列表</h2>
+        <p>当前公开监控项目的运行情况</p>
+      </div>
+
+      <span class="public-total">{{ monitors|length }} 项服务</span>
+    </div>
+
+    <div class="public-monitor-list">
+
+      {% for m in monitors %}
+
+      <article class="public-monitor-card status-{{ m.status }}">
+
+        <div class="public-monitor-main">
+
+          <div class="public-monitor-icon">
+            <span class="status-orb {{ m.status }}"></span>
+          </div>
+
+          <div class="public-monitor-info">
+
+            <div class="public-monitor-name">
+              <strong>{{ m.name }}</strong>
+
+              <span class="public-status-tag {{ m.status }}">
+                <i></i>
+                {{ '在线' if m.status=='up' else '离线' if m.status=='down' else '检测中' }}
+              </span>
+            </div>
+
+            <div class="public-monitor-target">
+              {{ m.target }}
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="public-monitor-metrics">
+
+          <div class="public-metric">
+            <span>响应时间</span>
+            <strong>
+              {{ m.response_ms if m.response_ms is not none else '—' }}
+              <small>ms</small>
+            </strong>
+          </div>
+
+          <div class="public-metric">
+            <span>最近检测</span>
+            <strong class="public-check-time">
+              {{ fmt_ts(m.last_check) }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="public-card-indicator">
+          <span></span>
+        </div>
+
+      </article>
+
+      {% else %}
+
+      <div class="public-empty">
+        <div class="public-empty-icon">◎</div>
+        <strong>暂无公开监控项目</strong>
+        <p>当前没有可展示的服务状态</p>
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </section>
+
+  <div class="public-status-footer">
+    <span class="public-footer-dot"></span>
+    POWERED BY PYMONITOR
+  </div>
+
+</div>
+
+<style>
+/* ===== 公开状态页 ===== */
+
+.public-status-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.public-status-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 30px;
+  margin-bottom: 28px;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 90% 5%,rgba(34,211,238,.11),transparent 42%),
+    linear-gradient(135deg,rgba(15,23,42,.95),rgba(12,20,36,.88));
+  border: 1px solid rgba(148,163,184,.13);
+}
+
+.public-status-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.public-live-dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 11px rgba(52,211,153,.7);
+}
+
+.public-status-heading h1 {
+  margin: 14px 0 9px;
+  color: #f1f5f9;
+  font-size: clamp(27px,4vw,34px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+}
+
+.public-status-heading p {
+  margin: 0;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.public-live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  color: #a7f3d0;
+  background: rgba(52,211,153,.07);
+  border: 1px solid rgba(52,211,153,.14);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* 列表标题 */
+.public-status-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.public-status-section-heading h2 {
+  margin: 0;
+  color: #e2e8f0;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.public-status-section-heading p {
+  margin: 6px 0 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.public-total {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  color: #94a3b8;
+  background: rgba(148,163,184,.08);
+  font-size: 10px;
+}
+
+/* 监控卡片 */
+.public-monitor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.public-monitor-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 20px 22px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: rgba(15,23,42,.76);
+  border: 1px solid rgba(148,163,184,.12);
+  transition: border-color .2s,transform .2s;
+}
+
+.public-monitor-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(103,232,249,.25);
+}
+
+.public-monitor-card.status-up {
+  border-left: 3px solid rgba(52,211,153,.65);
+}
+
+.public-monitor-card.status-down {
+  border-left: 3px solid rgba(248,113,113,.75);
+}
+
+.public-monitor-card.status-paused {
+  border-left: 3px solid rgba(148,163,184,.55);
+}
+
+.public-monitor-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.public-monitor-icon {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(148,163,184,.07);
+  border: 1px solid rgba(148,163,184,.1);
+}
+
+.public-monitor-icon .status-orb {
+  width: 11px;
+  height: 11px;
+}
+
+.public-monitor-info {
+  min-width: 0;
+}
+
+.public-monitor-name {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.public-monitor-name strong {
+  color: #e2e8f0;
+  font-size: 13px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.public-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.public-status-tag i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.public-status-tag.up {
+  color: #6ee7b7;
+  background: rgba(52,211,153,.1);
+}
+
+.public-status-tag.down {
+  color: #fca5a5;
+  background: rgba(248,113,113,.1);
+}
+
+.public-status-tag.paused {
+  color: #cbd5e1;
+  background: rgba(148,163,184,.1);
+}
+
+.public-monitor-target {
+  margin-top: 7px;
+  color: #64748b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* 指标 */
+.public-monitor-metrics {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.public-metric {
+  min-width: 95px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.public-metric > span {
+  color: #64748b;
+  font-size: 10px;
+}
+
+.public-metric > strong {
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.public-metric > strong small {
+  color: #64748b;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.public-metric > strong.public-check-time {
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+
+/* 底部装饰 */
+.public-card-indicator {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  opacity: .35;
+  background: linear-gradient(90deg,transparent,rgba(103,232,249,.4),transparent);
+}
+
+.public-monitor-card.status-down .public-card-indicator {
+  background: linear-gradient(90deg,transparent,rgba(248,113,113,.5),transparent);
+}
+
+/* 空状态 */
+.public-empty {
+  min-height: 210px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: 14px;
+  background: rgba(15,23,42,.65);
+  border: 1px solid rgba(148,163,184,.12);
+}
+
+.public-empty-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #67e8f9;
+  background: rgba(34,211,238,.09);
+  font-size: 23px;
+}
+
+.public-empty strong {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.public-empty p {
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* 页脚 */
+.public-status-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 28px;
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+}
+
+.public-footer-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* 手机适配 */
+@media (max-width: 700px) {
+  .public-status-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 23px 19px;
+  }
+
+  .public-monitor-card {
+    grid-template-columns: 1fr;
+    gap: 17px;
+    padding: 17px;
+  }
+
+  .public-monitor-metrics {
+    padding-top: 14px;
+    border-top: 1px solid rgba(148,163,184,.1);
+    gap: 20px;
+  }
+
+  .public-metric {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .public-status-heading h1 {
+    font-size: 26px;
+  }
+
+  .public-monitor-main {
+    gap: 10px;
+  }
+
+  .public-monitor-icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .public-monitor-metrics {
+    gap: 12px;
+  }
+}
+</style>
+
+{% endblock %}
