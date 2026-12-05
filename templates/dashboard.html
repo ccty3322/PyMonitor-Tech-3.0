@@ -6,93 +6,240 @@
 {% block content %}
 
 <style>
-/* ===== PyMonitor 科技感宽幅状态进度条 ===== */
+/* ===== PyMonitor · Uptime Kuma 紧凑监控风格 ===== */
 
-.dashboard-monitor-card .uptime-wide {
-    width: 100%;
-    margin: 16px 0 18px;
-    padding: 0;
+.dashboard-monitor-list {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px !important;
+    align-items: start;
 }
 
-.dashboard-monitor-card .uptime-wide .uptime-track {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 18px;
-    min-height: 18px;
-    overflow: hidden;
-    border-radius: 30px;
-    background: linear-gradient(90deg, #102b25, #173d31, #102b25);
-    border: 1px solid rgba(34, 197, 94, 0.28);
-    box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.35),
-        0 0 12px rgba(34, 197, 94, 0.08);
-}
-
-.dashboard-monitor-card .uptime-wide .uptime-track span {
-    position: relative;
-    display: block;
-    height: 100%;
+.dashboard-monitor-card {
     min-width: 0;
-    border-radius: 30px;
-    background: repeating-linear-gradient(
-        135deg,
-        #087f43 0px,
-        #087f43 8px,
-        #16a34a 8px,
-        #16a34a 16px,
-        #36d878 16px,
-        #36d878 20px
-    );
-    background-size: 42px 42px;
-    animation: pymonitor-stripe-flow 2.8s linear infinite;
-    box-shadow:
-        0 0 9px rgba(34, 197, 94, 0.55),
-        0 0 18px rgba(34, 197, 94, 0.22);
+    padding: 16px !important;
+    border-radius: 15px;
+    overflow: hidden;
 }
 
-.dashboard-monitor-card .uptime-wide .uptime-track span::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255, 255, 255, 0.22),
-        transparent
-    );
-    transform: translateX(-100%);
-    animation: pymonitor-light-sweep 3.5s ease-in-out infinite;
+/* 顶部：网址与状态并排 */
+.dashboard-monitor-card .card-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
 }
 
-@keyframes pymonitor-stripe-flow {
-    from { background-position: 0 0; }
-    to { background-position: 42px 0; }
+.dashboard-monitor-card .monitor-main {
+    flex: 1 1 180px;
+    min-width: 0;
 }
 
-@keyframes pymonitor-light-sweep {
-    0%, 35% { transform: translateX(-100%); }
-    75%, 100% { transform: translateX(100%); }
+.dashboard-monitor-card .monitor-info {
+    min-width: 0;
+    width: 100%;
 }
 
-/* 手机端保持宽幅显示 */
+.dashboard-monitor-card .name-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.dashboard-monitor-card .monitor-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.dashboard-monitor-card .url-line {
+    margin-top: 5px;
+    min-width: 0;
+}
+
+.dashboard-monitor-card .url {
+    font-size: 12px;
+    opacity: .72;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+}
+
+/* 在线状态与可用率放在一起 */
+.dashboard-monitor-card .availability {
+    display: flex !important;
+    flex-direction: column;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 5px;
+    flex: 0 0 auto;
+    margin: 0 !important;
+}
+
+.dashboard-monitor-card .availability-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.dashboard-monitor-card .availability-status b {
+    font-size: 13px;
+}
+
+.dashboard-monitor-card .uptime-number {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.dashboard-monitor-card .uptime-number strong {
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.dashboard-monitor-card .uptime-number small {
+    font-size: 10px;
+    opacity: .58;
+}
+
+/* Uptime Kuma 风格：一格一格的历史状态条 */
+.dashboard-monitor-card .history-section {
+    margin-top: 14px !important;
+    padding-top: 12px;
+    border-top: 1px solid rgba(128, 128, 128, .13);
+}
+
+.dashboard-monitor-card .history-heading {
+    display: none !important;
+}
+
+.dashboard-monitor-card .history-strip {
+    display: grid !important;
+    grid-template-columns: repeat(36, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+    min-height: 28px;
+    margin: 0 !important;
+}
+
+.dashboard-monitor-card .history-bar {
+    display: block;
+    width: 100% !important;
+    min-width: 0;
+    height: 28px;
+    border-radius: 4px;
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.dashboard-monitor-card .history-bar.up {
+    background: #16a34a !important;
+    box-shadow: 0 0 5px rgba(22, 163, 74, .2);
+}
+
+.dashboard-monitor-card .history-bar.down {
+    background: #ef4444 !important;
+    box-shadow: 0 0 5px rgba(239, 68, 68, .2);
+}
+
+.dashboard-monitor-card .history-bar.empty-bar {
+    background: rgba(128, 128, 128, .22) !important;
+}
+
+.dashboard-monitor-card .history-bar:hover {
+    opacity: .75;
+    transform: scaleY(1.12);
+}
+
+/* 删除文字图例，只保留状态条 */
+.dashboard-monitor-card .history-legend {
+    display: none !important;
+}
+
+/* 底部信息紧凑排列 */
+.dashboard-monitor-card .card-foot {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-top: 13px !important;
+    padding-top: 11px;
+    border-top: 1px solid rgba(128, 128, 128, .13);
+}
+
+.dashboard-monitor-card .metric-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.dashboard-monitor-card .metric-item small {
+    display: block;
+    font-size: 10px;
+    opacity: .58;
+}
+
+.dashboard-monitor-card .metric-item b {
+    display: block;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.dashboard-monitor-card .metric-icon {
+    font-size: 14px;
+    opacity: .65;
+}
+
+.dashboard-monitor-card .detail-link {
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+/* 不显示复制、修改、访问、暂停、删除等操作 */
+.dashboard-monitor-card .monitor-actions,
+.dashboard-monitor-card .hidden-form {
+    display: none !important;
+}
+
+/* 宽屏保持两列，手机自动单列 */
 @media (max-width: 700px) {
-    .dashboard-monitor-card .uptime-wide {
-        width: 100%;
-        margin: 14px 0 17px;
+    .dashboard-monitor-list {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 11px !important;
     }
 
-    .dashboard-monitor-card .uptime-wide .uptime-track {
-        height: 20px;
-        min-height: 20px;
+    .dashboard-monitor-card {
+        padding: 14px !important;
+    }
+
+    .dashboard-monitor-card .history-strip {
+        grid-template-columns: repeat(36, minmax(0, 1fr));
+        gap: 3px;
+    }
+
+    .dashboard-monitor-card .history-bar {
+        height: 25px;
+    }
+
+    .dashboard-monitor-card .card-foot {
+        gap: 10px 13px;
     }
 }
 
-/* 减少动态效果偏好 */
-@media (prefers-reduced-motion: reduce) {
-    .dashboard-monitor-card .uptime-wide .uptime-track span,
-    .dashboard-monitor-card .uptime-wide .uptime-track span::after {
-        animation: none;
+@media (max-width: 380px) {
+    .dashboard-monitor-card .metric-item {
+        gap: 4px;
+    }
+
+    .dashboard-monitor-card .metric-item b {
+        font-size: 11px;
+    }
+
+    .dashboard-monitor-card .history-strip {
+        gap: 2px;
     }
 }
 </style>
@@ -197,19 +344,17 @@
 
             <div class="form-field">
                 <label>监控名称</label>
-                <input
-                    name="name"
-                    required
-                    maxlength="100"
-                    placeholder="例如：我的网站">
+                <input name="name"
+                       required
+                       maxlength="100"
+                       placeholder="例如：我的网站">
             </div>
 
             <div class="form-field grow">
                 <label>目标地址 / 主机</label>
-                <input
-                    name="target"
-                    required
-                    placeholder="https://example.com">
+                <input name="target"
+                       required
+                       placeholder="https://example.com">
             </div>
 
             <div class="form-field type-field">
@@ -230,7 +375,7 @@
         </form>
     </section>
 
-    <!-- 监控卡片 -->
+    <!-- 监控项目卡片 -->
     <section class="monitor-list dashboard-monitor-list">
 
         {% for m in monitors %}
@@ -240,18 +385,16 @@
 
         <article class="monitor-card dashboard-monitor-card status-{{ current_status }}">
 
-            <!-- 卡片顶部 -->
+            <!-- 名称、网址、在线状态 -->
             <div class="card-head">
 
                 <div class="monitor-main">
 
-                    <div class="monitor-status-icon">
-                        <span class="status-orb {{ current_status }}"></span>
-                    </div>
-
                     <div class="monitor-info">
 
                         <div class="name-line">
+                            <span class="status-orb {{ current_status }}"></span>
+
                             <a class="monitor-name"
                                href="{{ url_for('monitor_detail',mid=m.id) }}">
                                 {{ m.name }}
@@ -301,45 +444,15 @@
                                 —
                             {% endif %}
                         </strong>
-                        <small>历史可用率</small>
+                        <small>可用率</small>
                     </div>
 
                 </div>
 
             </div>
 
-            <!-- 宽幅科技感可用率进度条 -->
-            <div class="uptime-wide">
-
-                {% if current_uptime is not none %}
-                <div class="uptime-track"
-                     role="progressbar"
-                     aria-label="历史可用率"
-                     aria-valuenow="{{ current_uptime }}"
-                     aria-valuemin="0"
-                     aria-valuemax="100">
-                    <span style="width: {{ [[current_uptime|float, 0]|max, 100]|min }}%"></span>
-                </div>
-                {% else %}
-                <div class="uptime-track"
-                     role="progressbar"
-                     aria-label="历史可用率"
-                     aria-valuenow="0"
-                     aria-valuemin="0"
-                     aria-valuemax="100">
-                    <span style="width: 0%"></span>
-                </div>
-                {% endif %}
-
-            </div>
-
-            <!-- 最近检测历史 -->
+            <!-- Uptime Kuma 风格历史状态条 -->
             <div class="history-section">
-
-                <div class="history-heading">
-                    <span>最近检测记录</span>
-                    <small>RECENT HISTORY</small>
-                </div>
 
                 <div class="history-strip"
                      aria-label="最近检测历史">
@@ -360,15 +473,9 @@
 
                 </div>
 
-                <div class="history-legend">
-                    <span><i class="legend-up"></i>在线</span>
-                    <span><i class="legend-down"></i>离线</span>
-                    <span><i class="legend-empty"></i>暂无记录</span>
-                </div>
-
             </div>
 
-            <!-- 底部信息 -->
+            <!-- 精简底部信息 -->
             <div class="card-foot">
 
                 <div class="metric-item">
@@ -385,18 +492,10 @@
                     </div>
                 </div>
 
-                <div class="metric-item">
-                    <span class="metric-icon">◉</span>
-                    <div>
-                        <small>最近检测</small>
-                        <b>{{ fmt_ts(m.last_check) }}</b>
-                    </div>
-                </div>
-
                 <div class="metric-item error-metric">
                     <span class="metric-icon">⌁</span>
                     <div>
-                        <small>状态信息</small>
+                        <small>状态码</small>
                         <b class="last-error">
                             {% if m.status_code %}
                                 HTTP {{ m.status_code }}
@@ -411,7 +510,7 @@
 
                 <a class="detail-link"
                    href="{{ url_for('monitor_detail',mid=m.id) }}">
-                    查看详情 <span>↗</span>
+                    详情 ↗
                 </a>
 
             </div>
