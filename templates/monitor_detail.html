@@ -1,5 +1,803 @@
-{% extends "base.html" %}{% block title %}{{ monitor.name }} · PyMonitor{% endblock %}{% block content %}
-<a class="back" href="{{ url_for('dashboard') }}">← 返回总览</a><div class="hero"><div><div class="eyebrow">SERVICE DETAIL / #{{ monitor.id }}</div><h1>{{ monitor.name }}</h1><p class="muted">{{ monitor.target }}</p></div><div class="hero-side"><span class="status-orb {{ monitor.status }}"></span><b class="{{ monitor.status }}">{{ '在线' if monitor.status=='up' else '离线' if monitor.status=='down' else '等待检测' }}</b></div></div>
-<div class="stats"><div class="stat"><span>当前响应</span><strong>{{ monitor.response_ms if monitor.response_ms is not none else '—' }}<i>ms</i></strong><small>RESPONSE TIME</small></div><div class="stat"><span>最近检测</span><strong class="date-value">{{ fmt_ts(monitor.last_check) }}</strong><small>LAST CHECK</small></div><div class="stat"><span>最近上线</span><strong class="date-value">{{ fmt_ts(monitor.last_online) }}</strong><small>LAST ONLINE</small></div><div class="stat"><span>最近离线</span><strong class="date-value">{{ fmt_ts(monitor.last_offline) }}</strong><small>LAST OFFLINE</small></div></div>
-<div class="section-head"><div><div class="eyebrow">INCIDENT TIMELINE</div><h2>上线 / 离线时间记录</h2></div></div><div class="panel timeline">{% for i in incidents %}<div class="timeline-item"><span class="timeline-dot {{ 'resolved' if i.ended_at else 'ongoing' }}"></span><div class="timeline-content"><div class="timeline-title"><b>{{ '已恢复上线' if i.ended_at else '当前离线中' }}</b><span class="tag {{ 'green' if i.ended_at else 'red' }}">{{ '已解决' if i.ended_at else '未恢复' }}</span></div><p>离线发现：{{ fmt_ts(i.started_at) }}</p><p>恢复上线：{{ fmt_ts(i.ended_at) if i.ended_at else '等待恢复' }}</p><p>故障持续：{% if i.duration is not none %}{{ (i.duration // 3600) }}小时 {{ (i.duration % 3600 // 60) }}分钟 {{ i.duration % 60 }}秒{% else %}持续 {{ ((now_ts() - i.started_at) // 3600) }}小时 {{ ((now_ts() - i.started_at) % 3600 // 60) }}分钟 {{ ((now_ts() - i.started_at) % 60) }}秒{% endif %}</p><small>{{ i.reason or '连接异常' }}</small></div></div>{% else %}<div class="empty-line">暂无离线事件记录。</div>{% endfor %}</div>
-<div class="section-head"><div><div class="eyebrow">CHECK LOG</div><h2>最近检测记录</h2></div></div><div class="panel table-wrap"><table><thead><tr><th>检测时间</th><th>状态</th><th>响应时间</th><th>HTTP</th><th>错误信息</th></tr></thead><tbody>{% for c in checks %}<tr><td>{{ fmt_ts(c.checked_at) }}</td><td><span class="tag {{ 'green' if c.status=='up' else 'red' }}">{{ '在线' if c.status=='up' else '离线' }}</span></td><td>{{ c.response_ms }} ms</td><td>{{ c.status_code or '—' }}</td><td>{{ c.error or '—' }}</td></tr>{% else %}<tr><td colspan="5">暂无检测记录</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
+
+{% extends "base.html" %}
+
+{% block title %}{{ monitor.name }} · PyMonitor{% endblock %}
+
+{% block content %}
+
+<div class="detail-page">
+
+  <a class="detail-back" href="{{ url_for('dashboard') }}">
+    <span>←</span> 返回监控总览
+  </a>
+
+  <!-- 服务信息 -->
+  <section class="detail-hero">
+    <div class="detail-hero-main">
+      <div class="eyebrow">
+        <span class="detail-live-dot"></span>
+        SERVICE DETAIL / #{{ monitor.id }}
+      </div>
+
+      <h1>{{ monitor.name }}</h1>
+
+      <div class="detail-target">
+        <span>⌁</span>
+        {{ monitor.target }}
+      </div>
+    </div>
+
+    <div class="detail-status-card">
+      <span class="status-orb {{ monitor.status }}"></span>
+      <div>
+        <strong class="{{ monitor.status }}">
+          {{ '在线' if monitor.status=='up' else '离线' if monitor.status=='down' else '等待检测' }}
+        </strong>
+        <small>当前服务状态</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- 统计数据 -->
+  <section class="detail-stats">
+
+    <div class="detail-stat">
+      <div class="detail-stat-top">
+        <span class="detail-stat-icon cyan">◷</span>
+        <span>当前响应</span>
+      </div>
+      <strong>
+        {{ monitor.response_ms if monitor.response_ms is not none else '—' }}
+        <i>ms</i>
+      </strong>
+      <small>RESPONSE TIME</small>
+    </div>
+
+    <div class="detail-stat">
+      <div class="detail-stat-top">
+        <span class="detail-stat-icon blue">◷</span>
+        <span>最近检测</span>
+      </div>
+      <strong class="date-value">
+        {{ fmt_ts(monitor.last_check) }}
+      </strong>
+      <small>LAST CHECK</small>
+    </div>
+
+    <div class="detail-stat">
+      <div class="detail-stat-top">
+        <span class="detail-stat-icon green">↑</span>
+        <span>最近上线</span>
+      </div>
+      <strong class="date-value">
+        {{ fmt_ts(monitor.last_online) }}
+      </strong>
+      <small>LAST ONLINE</small>
+    </div>
+
+    <div class="detail-stat">
+      <div class="detail-stat-top">
+        <span class="detail-stat-icon red">↓</span>
+        <span>最近离线</span>
+      </div>
+      <strong class="date-value">
+        {{ fmt_ts(monitor.last_offline) }}
+      </strong>
+      <small>LAST OFFLINE</small>
+    </div>
+
+  </section>
+
+  <!-- 故障时间线 -->
+  <section class="detail-section">
+
+    <div class="detail-section-heading">
+      <div>
+        <div class="eyebrow">INCIDENT TIMELINE</div>
+        <h2>上线 / 离线时间记录</h2>
+        <p>查看服务故障与恢复历史</p>
+      </div>
+
+      <span class="detail-count">{{ incidents|length }} 条记录</span>
+    </div>
+
+    <div class="detail-panel timeline-panel">
+
+      {% for i in incidents %}
+
+      <div class="detail-timeline-item">
+
+        <div class="timeline-rail">
+          <span class="timeline-dot {{ 'resolved' if i.ended_at else 'ongoing' }}"></span>
+          {% if not loop.last %}
+          <span class="timeline-line"></span>
+          {% endif %}
+        </div>
+
+        <div class="timeline-content">
+
+          <div class="timeline-title">
+            <b>{{ '已恢复上线' if i.ended_at else '当前离线中' }}</b>
+
+            <span class="tag {{ 'green' if i.ended_at else 'red' }}">
+              {{ '已解决' if i.ended_at else '未恢复' }}
+            </span>
+          </div>
+
+          <div class="incident-times">
+
+            <div>
+              <span class="incident-label">离线发现</span>
+              <strong>{{ fmt_ts(i.started_at) }}</strong>
+            </div>
+
+            <div>
+              <span class="incident-label">恢复上线</span>
+              <strong>
+                {{ fmt_ts(i.ended_at) if i.ended_at else '等待恢复' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="incident-duration">
+            <span>故障持续时间</span>
+            <strong>
+              {% if i.duration is not none %}
+                {{ (i.duration // 3600) }}小时
+                {{ (i.duration % 3600 // 60) }}分钟
+                {{ i.duration % 60 }}秒
+              {% else %}
+                持续
+                {{ ((now_ts() - i.started_at) // 3600) }}小时
+                {{ ((now_ts() - i.started_at) % 3600 // 60) }}分钟
+                {{ ((now_ts() - i.started_at) % 60) }}秒
+              {% endif %}
+            </strong>
+          </div>
+
+          <div class="incident-reason">
+            <span>故障原因：</span>
+            {{ i.reason or '连接异常' }}
+          </div>
+
+        </div>
+      </div>
+
+      {% else %}
+
+      <div class="detail-empty">
+        <span>✓</span>
+        <strong>暂无离线事件记录</strong>
+        <small>目前没有记录到服务故障</small>
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </section>
+
+  <!-- 检测记录 -->
+  <section class="detail-section">
+
+    <div class="detail-section-heading">
+      <div>
+        <div class="eyebrow">CHECK LOG</div>
+        <h2>最近检测记录</h2>
+        <p>查看每次检测的状态和响应情况</p>
+      </div>
+
+      <span class="detail-count">{{ checks|length }} 条记录</span>
+    </div>
+
+    <div class="detail-panel check-panel">
+
+      <div class="check-table-wrap">
+        <table class="detail-check-table">
+
+          <thead>
+            <tr>
+              <th>检测时间</th>
+              <th>状态</th>
+              <th>响应时间</th>
+              <th>HTTP</th>
+              <th>错误信息</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {% for c in checks %}
+
+            <tr>
+              <td class="check-time">{{ fmt_ts(c.checked_at) }}</td>
+
+              <td>
+                <span class="tag {{ 'green' if c.status=='up' else 'red' }}">
+                  <i class="check-status-dot"></i>
+                  {{ '在线' if c.status=='up' else '离线' }}
+                </span>
+              </td>
+
+              <td class="check-response">
+                {{ c.response_ms if c.response_ms is not none else '—' }}
+                <small>ms</small>
+              </td>
+
+              <td>{{ c.status_code or '—' }}</td>
+
+              <td class="check-error">
+                {{ c.error or '—' }}
+              </td>
+            </tr>
+
+            {% else %}
+
+            <tr>
+              <td colspan="5" class="check-empty">
+                暂无检测记录
+              </td>
+            </tr>
+
+            {% endfor %}
+
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </section>
+
+</div>
+
+<style>
+/* ===== 监控详情页 ===== */
+
+.detail-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 22px;
+  color: #94a3b8;
+  font-size: 12px;
+  text-decoration: none;
+  transition: .2s;
+}
+
+.detail-back:hover {
+  color: #67e8f9;
+}
+
+.detail-back span {
+  font-size: 18px;
+}
+
+.detail-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 29px;
+  margin-bottom: 20px;
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 90% 10%,rgba(34,211,238,.10),transparent 45%),
+    linear-gradient(135deg,rgba(15,23,42,.95),rgba(12,20,36,.88));
+  border: 1px solid rgba(148,163,184,.13);
+}
+
+.detail-hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.detail-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px rgba(52,211,153,.7);
+}
+
+.detail-hero h1 {
+  margin: 13px 0 9px;
+  color: #f1f5f9;
+  font-size: clamp(23px,4vw,31px);
+  font-weight: 800;
+  letter-spacing: -.8px;
+  overflow-wrap: anywhere;
+}
+
+.detail-target {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.detail-target span {
+  color: #67e8f9;
+  font-size: 17px;
+}
+
+.detail-status-card {
+  min-width: 135px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 18px;
+  border-radius: 13px;
+  background: rgba(2,6,23,.35);
+  border: 1px solid rgba(148,163,184,.12);
+}
+
+.detail-status-card strong {
+  display: block;
+  font-size: 15px;
+}
+
+.detail-status-card small {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* 统计卡片 */
+.detail-stats {
+  display: grid;
+  grid-template-columns: repeat(4,minmax(0,1fr));
+  gap: 13px;
+  margin-bottom: 33px;
+}
+
+.detail-stat {
+  min-width: 0;
+  padding: 19px;
+  border-radius: 14px;
+  background: rgba(15,23,42,.72);
+  border: 1px solid rgba(148,163,184,.12);
+}
+
+.detail-stat-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.detail-stat-icon {
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+.detail-stat-icon.cyan {
+  color: #67e8f9;
+  background: rgba(34,211,238,.11);
+}
+
+.detail-stat-icon.blue {
+  color: #93c5fd;
+  background: rgba(59,130,246,.12);
+}
+
+.detail-stat-icon.green {
+  color: #6ee7b7;
+  background: rgba(52,211,153,.11);
+}
+
+.detail-stat-icon.red {
+  color: #fca5a5;
+  background: rgba(248,113,113,.11);
+}
+
+.detail-stat > strong {
+  display: block;
+  margin-top: 17px;
+  color: #f1f5f9;
+  font-size: 25px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+.detail-stat > strong i {
+  color: #94a3b8;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.detail-stat > strong.date-value {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.detail-stat > small {
+  display: block;
+  margin-top: 9px;
+  color: #64748b;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+/* 区块标题 */
+.detail-section {
+  margin-top: 31px;
+}
+
+.detail-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.detail-section-heading .eyebrow {
+  color: #67e8f9;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.detail-section-heading h2 {
+  margin: 8px 0 5px;
+  color: #e2e8f0;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.detail-section-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 11px;
+}
+
+.detail-count {
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border-radius: 8px;
+  color: #94a3b8;
+  background: rgba(148,163,184,.08);
+  font-size: 10px;
+}
+
+/* 通用面板 */
+.detail-panel {
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(15,23,42,.72);
+  border: 1px solid rgba(148,163,184,.12);
+}
+
+/* 故障时间线 */
+.timeline-panel {
+  padding: 22px 23px;
+}
+
+.detail-timeline-item {
+  display: flex;
+  gap: 15px;
+}
+
+.timeline-rail {
+  width: 13px;
+  flex: 0 0 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  flex: 0 0 10px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #f87171;
+  box-shadow: 0 0 12px rgba(248,113,113,.35);
+}
+
+.timeline-dot.resolved {
+  background: #34d399;
+  box-shadow: 0 0 12px rgba(52,211,153,.35);
+}
+
+.timeline-line {
+  width: 1px;
+  flex: 1;
+  min-height: 25px;
+  margin: 7px 0;
+  background: rgba(148,163,184,.2);
+}
+
+.timeline-content {
+  min-width: 0;
+  flex: 1;
+  padding-bottom: 25px;
+}
+
+.detail-timeline-item:last-child .timeline-content {
+  padding-bottom: 0;
+}
+
+.timeline-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+
+.timeline-title b {
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.tag.green {
+  color: #6ee7b7;
+  background: rgba(52,211,153,.1);
+}
+
+.tag.red {
+  color: #fca5a5;
+  background: rgba(248,113,113,.1);
+}
+
+.incident-times {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 15px;
+  margin-top: 17px;
+}
+
+.incident-times > div {
+  min-width: 0;
+  padding: 11px 13px;
+  border-radius: 9px;
+  background: rgba(2,6,23,.3);
+}
+
+.incident-label {
+  display: block;
+  margin-bottom: 7px;
+  color: #64748b;
+  font-size: 10px;
+}
+
+.incident-times strong {
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.incident-duration {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 13px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.incident-duration strong {
+  color: #fbbf24;
+  font-weight: 650;
+}
+
+.incident-reason {
+  margin-top: 10px;
+  color: #94a3b8;
+  font-size: 11px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.incident-reason span {
+  color: #64748b;
+}
+
+/* 空状态 */
+.detail-empty {
+  min-height: 155px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #94a3b8;
+}
+
+.detail-empty > span {
+  width: 35px;
+  height: 35px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #6ee7b7;
+  background: rgba(52,211,153,.1);
+  font-size: 18px;
+}
+
+.detail-empty strong {
+  color: #cbd5e1;
+  font-size: 12px;
+}
+
+.detail-empty small {
+  color: #64748b;
+  font-size: 10px;
+}
+
+/* 检测表格 */
+.check-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.detail-check-table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.detail-check-table th {
+  padding: 15px 17px;
+  color: #94a3b8;
+  background: rgba(2,6,23,.25);
+  border-bottom: 1px solid rgba(148,163,184,.12);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.detail-check-table td {
+  padding: 14px 17px;
+  color: #cbd5e1;
+  border-bottom: 1px solid rgba(148,163,184,.08);
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.detail-check-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.detail-check-table tbody tr:hover {
+  background: rgba(148,163,184,.035);
+}
+
+.check-time {
+  white-space: nowrap;
+  color: #94a3b8 !important;
+}
+
+.check-response {
+  font-weight: 700;
+}
+
+.check-response small {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.check-status-dot {
+  width: 6px;
+  height: 6px;
+  display: inline-block;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.check-error {
+  max-width: 260px;
+  overflow-wrap: anywhere;
+  color: #fca5a5 !important;
+}
+
+.check-empty {
+  padding: 35px !important;
+  text-align: center;
+  color: #64748b !important;
+}
+
+/* 手机适配 */
+@media (max-width: 850px) {
+  .detail-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .detail-hero {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 21px 18px;
+  }
+
+  .detail-status-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .detail-stat {
+    padding: 15px;
+  }
+
+  .detail-stat > strong {
+    font-size: 21px;
+  }
+
+  .detail-stat > strong.date-value {
+    font-size: 11px;
+  }
+
+  .timeline-panel {
+    padding: 18px 14px;
+  }
+
+  .incident-times {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .detail-section-heading h2 {
+    font-size: 17px;
+  }
+
+  .detail-count {
+    font-size: 9px;
+    padding: 6px 8px;
+  }
+}
+
+@media (max-width: 360px) {
+  .detail-stats {
+    gap: 9px;
+  }
+
+  .detail-stat {
+    padding: 12px;
+  }
+
+  .detail-stat-top {
+    font-size: 10px;
+  }
+}
+</style>
+
+{% endblock %}
