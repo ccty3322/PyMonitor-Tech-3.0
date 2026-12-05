@@ -15,3 +15,60 @@ body{background:radial-gradient(ellipse at 50% -25%,#182a2b 0,transparent 58%),#
 .flash{background:#14201f}.flash.success{color:var(--green)}
 @media(max-width:900px){.workspace{margin-left:0}.sidebar{transform:translateX(-100%);box-shadow:20px 0 60px rgba(0,0,0,.4)}.sidebar-open .sidebar{transform:translateX(0)}.sidebar-open .sidebar-backdrop{display:block;position:fixed;inset:68px 0 0;background:rgba(0,0,0,.48);z-index:7}.wrap{padding:27px 18px 50px}}
 @media(max-width:620px){.topbar{padding:0 13px;height:62px}.sidebar{top:62px}.sidebar-open .sidebar-backdrop{top:62px}.top-status{font-size:8px}.brand{font-size:13px}.brand small{font-size:7px}.wrap{padding:24px 12px 42px}.hero{gap:13px}.hero-side{font-size:9px}.stats{gap:8px}.stat{padding:13px}.stat strong{font-size:26px}.stat span{font-size:10px}.add-form{display:grid;grid-template-columns:1fr 1fr}.add-form .grow{grid-column:1/-1}.add-form button{grid-column:1/-1;width:100%}.monitor-card{padding:14px 12px 12px;grid-template-columns:minmax(0,1fr);gap:0}.card-head{grid-column:1;grid-row:1}.availability{grid-column:1;grid-row:2;justify-content:flex-start;margin:11px 0 0 22px;align-items:center}.availability strong{font-size:15px}.availability small{margin:0}.actions{grid-column:1;grid-row:3;margin:10px 0 0 22px;justify-content:flex-start}.history-strip{grid-column:1;grid-row:4;margin:13px 0 10px 22px;gap:3px}.history-bar{height:26px;border-radius:5px}.card-foot{grid-column:1;grid-row:5;padding-left:22px;gap:8px 13px;font-size:8px}.card-foot a{margin-left:0}.monitor-name{font-size:13px}.url{font-size:9px}.section-head h2{font-size:18px}.panel{padding:13px}}
+
+/* 3.0.1 layout correction: full-width workspace and orderly responsive cards */
+html,body{width:100%;min-width:0}
+.workspace{width:auto;min-width:0}
+.workspace .wrap{width:100%;max-width:1320px;margin:0 auto}
+.monitor-list,.monitor-card,.card-head,.monitor-main{min-width:0;max-width:100%}
+.url-line{width:100%}
+.url{min-width:0;flex:1}
+.history-strip{width:auto;max-width:100%;min-width:0;overflow:hidden}
+.history-bar{min-width:0}
+.card-foot{min-width:0;overflow-wrap:anywhere}
+
+@media(max-width:900px){
+  .workspace{margin-left:0;width:100%}
+  .workspace .wrap{width:100%;max-width:none;padding:26px 18px 44px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .add-form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:end}
+  .add-form>div{min-width:0}
+  .add-form .grow{grid-column:1/-1}
+  .add-form button{grid-column:1/-1;width:100%}
+  .monitor-card{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:0;padding:16px}
+  .card-head{grid-column:1;grid-row:1;width:100%}
+  .availability{grid-column:1;grid-row:2;justify-content:flex-start;margin:12px 0 0 22px;align-items:center;min-width:0}
+  .actions{grid-column:1;grid-row:3;margin:12px 0 0 22px;justify-content:flex-start;flex-wrap:wrap}
+  .history-strip{grid-column:1;grid-row:4;margin:14px 0 12px;width:100%;gap:3px}
+  .history-bar{height:25px;border-radius:5px}
+  .card-foot{grid-column:1;grid-row:5;padding:0 0 0 22px;display:flex;gap:8px 14px;line-height:1.6}
+  .card-foot a{margin-left:0}
+}
+@media(max-width:620px){
+  .topbar{padding:0 13px;height:62px}
+  .sidebar{top:62px}
+  .sidebar-open .sidebar-backdrop{top:62px}
+  .workspace .wrap{padding:22px 12px 38px}
+  .hero{align-items:flex-start;flex-direction:column;gap:12px}
+  .hero h1{font-size:28px}
+  .hero-side{font-size:9px;padding:9px 11px}
+  .stats{gap:8px;margin:18px 0 26px}
+  .stat{padding:13px}
+  .stat strong{font-size:25px}
+  .stat span{font-size:10px}
+  .add-form{grid-template-columns:minmax(0,1fr)}
+  .add-form .grow,.add-form button{grid-column:1}
+  .panel{padding:13px}
+  .section-head{margin:25px 0 12px}
+  .section-head h2{font-size:18px}
+  .monitor-card{padding:13px 12px 12px}
+  .monitor-name{font-size:13px;overflow-wrap:anywhere}
+  .url{font-size:10px}
+  .actions{margin-left:22px;gap:6px}
+  .icon-btn{width:34px;height:34px}
+  .history-strip{margin-left:0;gap:3px}
+  .history-bar{height:22px}
+  .card-foot{padding-left:22px;font-size:8px;gap:7px 11px}
+  .incident-list{padding:3px 12px}
+  footer{padding:20px 10px;font-size:8px}
+}
