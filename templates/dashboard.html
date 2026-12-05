@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %}监控总览 · PyMonitor 3.0{% endblock %}{% block content %}
+{% extends "base.html" %}{% block title %}监控总览 · PyMonitor 3.2{% endblock %}{% block content %}
 <div class="hero"><div><div class="eyebrow"><span class="pulse"></span> LIVE MONITORING / CONTROL CENTER</div><h1>系统监控<span class="accent">总览</span></h1><p class="muted">所有服务状态一目了然，持续追踪每一次在线与故障。</p></div><div class="hero-side"><span class="live-dot"></span>检测间隔 {{ check_interval }} 秒</div></div>
 <div class="stats"><div class="stat"><span>监控总数</span><strong>{{ counts.total }}</strong><small>ALL SERVICES</small></div><div class="stat good"><span>在线服务</span><strong>{{ counts.up }}</strong><small>OPERATIONAL</small></div><div class="stat bad"><span>离线服务</span><strong>{{ counts.down }}</strong><small>INCIDENTS</small></div><div class="stat"><span>已暂停</span><strong>{{ counts.paused }}</strong><small>PAUSED</small></div></div>
 <div class="section-head"><div><div class="eyebrow">SERVICE INVENTORY</div><h2>监控项目</h2></div><span class="inventory-count">{{ counts.total }} 项服务</span></div>
