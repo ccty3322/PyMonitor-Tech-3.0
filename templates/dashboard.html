@@ -22,7 +22,7 @@
     overflow: hidden;
 }
 
-/* 顶部：网址与状态并排 */
+/* 顶部 */
 .dashboard-monitor-card .card-head {
     display: flex !important;
     align-items: center;
@@ -65,7 +65,7 @@
     line-height: 1.45;
 }
 
-/* 在线状态与可用率放在一起 */
+/* 在线状态 */
 .dashboard-monitor-card .availability {
     display: flex !important;
     flex-direction: column;
@@ -104,7 +104,7 @@
     opacity: .58;
 }
 
-/* Uptime Kuma 风格：一格一格的历史状态条 */
+/* 48 格历史状态条 */
 .dashboard-monitor-card .history-section {
     margin-top: 14px !important;
     padding-top: 12px;
@@ -117,10 +117,10 @@
 
 .dashboard-monitor-card .history-strip {
     display: grid !important;
-    grid-template-columns: repeat(36, minmax(0, 1fr));
+    grid-template-columns: repeat(48, minmax(0, 1fr));
     gap: 3px;
     width: 100%;
-    min-height: 28px;
+    min-height: 30px;
     margin: 0 !important;
 }
 
@@ -128,7 +128,7 @@
     display: block;
     width: 100% !important;
     min-width: 0;
-    height: 28px;
+    height: 30px;
     border-radius: 4px;
     transition: opacity .2s ease, transform .2s ease;
 }
@@ -152,12 +152,11 @@
     transform: scaleY(1.12);
 }
 
-/* 删除文字图例，只保留状态条 */
 .dashboard-monitor-card .history-legend {
     display: none !important;
 }
 
-/* 底部信息紧凑排列 */
+/* 底部信息 */
 .dashboard-monitor-card .card-foot {
     display: flex !important;
     align-items: center;
@@ -198,13 +197,38 @@
     font-size: 12px;
 }
 
-/* 不显示复制、修改、访问、暂停、删除等操作 */
+/* 独立删除按钮 */
+.dashboard-monitor-card .delete-form {
+    margin-left: 0;
+    display: inline-flex;
+}
+
+.dashboard-monitor-card .delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 1px solid rgba(239, 68, 68, .28);
+    border-radius: 7px;
+    background: rgba(239, 68, 68, .08);
+    color: #ef4444;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.dashboard-monitor-card .delete-button:hover {
+    background: rgba(239, 68, 68, .16);
+}
+
+/* 隐藏旧操作区域，但不影响独立删除按钮 */
 .dashboard-monitor-card .monitor-actions,
 .dashboard-monitor-card .hidden-form {
     display: none !important;
 }
 
-/* 宽屏保持两列，手机自动单列 */
+/* 宽屏双列，手机单列 */
 @media (max-width: 700px) {
     .dashboard-monitor-list {
         grid-template-columns: minmax(0, 1fr);
@@ -216,12 +240,12 @@
     }
 
     .dashboard-monitor-card .history-strip {
-        grid-template-columns: repeat(36, minmax(0, 1fr));
-        gap: 3px;
+        grid-template-columns: repeat(48, minmax(0, 1fr));
+        gap: 2px;
     }
 
     .dashboard-monitor-card .history-bar {
-        height: 25px;
+        height: 27px;
     }
 
     .dashboard-monitor-card .card-foot {
@@ -239,7 +263,11 @@
     }
 
     .dashboard-monitor-card .history-strip {
-        gap: 2px;
+        gap: 1px;
+    }
+
+    .dashboard-monitor-card .history-bar {
+        height: 25px;
     }
 }
 </style>
@@ -389,7 +417,6 @@
             <div class="card-head">
 
                 <div class="monitor-main">
-
                     <div class="monitor-info">
 
                         <div class="name-line">
@@ -451,13 +478,13 @@
 
             </div>
 
-            <!-- Uptime Kuma 风格历史状态条 -->
+            <!-- Uptime Kuma 风格 48 格历史状态条 -->
             <div class="history-section">
 
                 <div class="history-strip"
                      aria-label="最近检测历史">
 
-                    {% set bars = history.get(m.id, [])[-36:]|reverse|list %}
+                    {% set bars = history.get(m.id, [])[-48:]|reverse|list %}
 
                     {% for item in bars %}
                     <span class="history-bar {{ item.status }}"
@@ -465,7 +492,7 @@
                     </span>
                     {% endfor %}
 
-                    {% for x in range(36 - (bars|length)) %}
+                    {% for x in range(48 - (bars|length)) %}
                     <span class="history-bar empty-bar"
                           title="暂无记录">
                     </span>
@@ -500,7 +527,7 @@
                             {% if m.status_code %}
                                 HTTP {{ m.status_code }}
                             {% elif m.error %}
-                                {{ m.error }}
+                                异常
                             {% else %}
                                 正常
                             {% endif %}
@@ -512,6 +539,20 @@
                    href="{{ url_for('monitor_detail',mid=m.id) }}">
                     详情 ↗
                 </a>
+
+                <!-- 恢复删除功能 -->
+                <form class="delete-form"
+                      method="post"
+                      action="{{ url_for('delete_monitor',mid=m.id) }}"
+                      onsubmit="return confirm('确定删除这个监控项目及其历史记录吗？')">
+
+                    <button class="delete-button"
+                            type="submit"
+                            title="删除这个监控">
+                        ✕ 删除
+                    </button>
+
+                </form>
 
             </div>
 
