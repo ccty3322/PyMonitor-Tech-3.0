@@ -26,36 +26,33 @@ jobs:
     env:
       UKC_TOKEN: ${{ secrets.UKC_TOKEN }}
       UKC_METRO: sin
+      UNIKRAFT_PROFILE_ENV: "true"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Install Unikraft CLI
-        uses: unikraft/setup-action@v1
 
       - name: Verify credentials
         shell: bash
         run: |
           set -euo pipefail
           if [ -z "${UKC_TOKEN:-}" ]; then
-            echo "ERROR: GitHub Secret UKC_TOKEN is missing"
+            echo "ERROR: Missing GitHub Secret UKC_TOKEN"
             exit 1
           fi
-          unikraft version
-
-      - name: Login to Unikraft Cloud
-        shell: bash
-        run: |
-          set -euo pipefail
-          printf '%s' "$UKC_TOKEN" | unikraft login \
-            --token - \
-            --organization ggdbddhg \
-            --no-browser
+          echo "Unikraft API token is present."
 
       - name: Build and push PyMonitor image
         shell: bash
         run: |
           set -euo pipefail
-          unikraft build . \
-            --output index.unikraft.io/ggdbddhg/pymonitor-tech-3.0:latest
+
+          docker run --rm \
+            -e UKC_TOKEN \
+            -e UKC_METRO \
+            -e UNIKRAFT_PROFILE_ENV \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            ghcr.io/unikraft-cloud/cli:latest \
+            build . \
+            --output index.unikraft.io/ddxsclo/pymonitor-tech-3.0:latest
