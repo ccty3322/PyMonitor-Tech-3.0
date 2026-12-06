@@ -1,84 +1,157 @@
 
-name: Build PyMonitor for Unikraft
+name: Deploy PyMonitor to Unikraft Cloud
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "app.py"
-      - "main.py"
-      - "requirements.txt"
-      - "templates/**"
-      - "static/**"
-      - "Dockerfile"
-      - "Kraftfile"
-      - ".github/workflows/unikraft-build.yml"
+    inputs:
+      project_name:
+        description: "项目名称"
+        required: false
+        type: string
+        default: "pymonitor-tech-3-0"
+
+      regions:
+        description: "Unikraft 部署地区"
+        required: true
+        type: choice
+        default: sin
+        options:
+          - sin
+          - dal
+          - fra
+          - sfo
+          - was
+
+      memory_mb:
+        description: "实例内存 MB"
+        required: true
+        type: choice
+        default: "1024"
+        options:
+          - "512"
+          - "1024"
+          - "1536"
+          - "2048"
+
+      port:
+        description: "应用内部端口"
+        required: true
+        type: string
+        default: "3000"
+
+      volume_mb:
+        description: "数据库持久卷容量 MB"
+        required: true
+        type: choice
+        default: "1024"
+        options:
+          - "512"
+          - "1024"
+          - "2048"
+          - "4096"
 
 permissions:
   contents: read
 
+concurrency:
+  group: pymonitor-unikraft-deploy
+  cancel-in-progress: false
+
 jobs:
-  build:
+  deploy:
     runs-on: ubuntu-latest
 
     env:
-      UKC_TOKEN: ${{ secrets.UKC_TOKEN }}
-      UKC_METRO: sin
-      UNIKRAFT_PROFILE_ENV: "true"
+      UNIKRAFT_API_TOKEN: ${{ secrets.UKC_TOKEN }}
+
+      PROJECT_NAME: ${{ inputs.project_name || 'pymonitor-tech-3-0' }}
+      REGIONS: ${{ inputs.regions || 'sin' }}
+      MEMORY_MB: ${{ inputs.memory_mb || '1024' }}
+      APP_PORT: ${{ inputs.port || '3000' }}
+      VOLUME_MB: ${{ inputs.volume_mb || '1024' }}
+
+      PYMONITOR_SECRET_KEY: ${{ secrets.PYMONITOR_SECRET_KEY }}
+      PYMONITOR_ADMIN_USER: ${{ vars.PYMONITOR_ADMIN_USER || 'admin' }}
+      PYMONITOR_ADMIN_PASSWORD: ${{ secrets.PYMONITOR_ADMIN_PASSWORD }}
+
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+      CHECK_INTERVAL: "60"
+      REQUEST_TIMEOUT: "12"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Unikraft CLI
-        uses: unikraft/setup-action@v1
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: Verify credentials
+      - name: Install Unikraft CLI 0.4.2
         shell: bash
         run: |
           set -euo pipefail
 
-          if [ -z "${UKC_TOKEN:-}" ]; then
+          VER=v0.4.2
+
+          curl -fsSL \
+            -o /tmp/unikraft-cli.tar.gz \
+            "https://github.com/unikraft-cloud/cli/releases/download/${VER}/unikraft-cli_0.4.2_linux_amd64.tar.gz"
+
+          tar -xzf /tmp/unikraft-cli.tar.gz -C /tmp
+
+          sudo install -m 0755 /tmp/unikraft /usr/local/bin/unikraft
+
+          unikraft version
+
+      - name: Verify deployment settings
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "${UNIKRAFT_API_TOKEN:-}" || {
             echo "ERROR: Missing GitHub Secret UKC_TOKEN"
+            exit 1
+          }
+
+          test -n "${PYMONITOR_SECRET_KEY:-}" || {
+            echo "ERROR: Missing GitHub Secret PYMONITOR_SECRET_KEY"
+            exit 1
+          }
+
+          test -n "${PYMONITOR_ADMIN_PASSWORD:-}" || {
+            echo "ERROR: Missing GitHub Secret PYMONITOR_ADMIN_PASSWORD"
+            exit 1
+          }
+
+          if [[ ! "$APP_PORT" =~ ^[0-9]+$ ]]; then
+            echo "ERROR: APP_PORT must be numeric"
             exit 1
           fi
 
-          unikraft version
-          echo "Credentials verified."
+          echo "Project: $PROJECT_NAME"
+          echo "Region: $REGIONS"
+          echo "Internal port: $APP_PORT"
+          echo "Memory: ${MEMORY_MB} MB"
+          echo "Database volume: ${VOLUME_MB} MB"
+          echo "Unikraft token and required PyMonitor secrets are present."
 
-      - name: Check and create remote builder
+      - name: Prepare PyMonitor rootfs
         shell: bash
         run: |
           set -euo pipefail
+          bash scripts/deploy.sh prepare
 
-          REMOTE="https://controlplane.unikraft.com"
-
-          echo "========== CHECK BUILDER =========="
-
-          if unikraft builder get --remote "$REMOTE"; then
-            echo "Default builder already exists."
-          else
-            echo "Default builder not found. Creating it..."
-
-            unikraft builder create default \
-              --remote "$REMOTE" \
-              --timeout 5m
-          fi
-
-          echo "========== VERIFY BUILDER =========="
-
-          unikraft builder get --remote "$REMOTE"
-
-          unikraft builder list --remote "$REMOTE"
-
-      - name: Build and push PyMonitor remotely
+      - name: Build and push PyMonitor image
         shell: bash
         run: |
           set -euo pipefail
+          bash scripts/deploy.sh build
 
-          unikraft build . \
-            --remote \
-            --metro sin \
-            --output index.unikraft.io/ddxsclo/pymonitor-tech-3.0:latest
+      - name: Deploy PyMonitor instance
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash scripts/deploy.sh deploy
