@@ -45,17 +45,33 @@ jobs:
             exit 1
           fi
 
-          echo "Unikraft API token is present."
           unikraft version
+          echo "Credentials verified."
 
-      - name: Diagnose remote builder
+      - name: Check and create remote builder
         shell: bash
         run: |
-          echo "========== BUILDER LIST =========="
-          unikraft builder list --remote https://controlplane.unikraft.com || true
+          set -euo pipefail
 
-          echo "========== BUILDER DETAILS =========="
-          unikraft builder get --remote https://controlplane.unikraft.com || true
+          REMOTE="https://controlplane.unikraft.com"
+
+          echo "========== CHECK BUILDER =========="
+
+          if unikraft builder get --remote "$REMOTE"; then
+            echo "Default builder already exists."
+          else
+            echo "Default builder not found. Creating it..."
+
+            unikraft builder create default \
+              --remote "$REMOTE" \
+              --timeout 5m
+          fi
+
+          echo "========== VERIFY BUILDER =========="
+
+          unikraft builder get --remote "$REMOTE"
+
+          unikraft builder list --remote "$REMOTE"
 
       - name: Build and push PyMonitor remotely
         shell: bash
