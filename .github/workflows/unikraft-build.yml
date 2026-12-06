@@ -39,11 +39,23 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$UKC_TOKEN" || {
-            echo "ERROR: Missing UKC_TOKEN"
+
+          if [ -z "${UKC_TOKEN:-}" ]; then
+            echo "ERROR: Missing GitHub Secret UKC_TOKEN"
             exit 1
-          }
+          fi
+
+          echo "Unikraft API token is present."
           unikraft version
+
+      - name: Diagnose remote builder
+        shell: bash
+        run: |
+          echo "========== BUILDER LIST =========="
+          unikraft builder list --remote https://controlplane.unikraft.com || true
+
+          echo "========== BUILDER DETAILS =========="
+          unikraft builder get --remote https://controlplane.unikraft.com || true
 
       - name: Build and push PyMonitor remotely
         shell: bash
