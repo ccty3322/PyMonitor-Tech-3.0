@@ -1,0 +1,59 @@
+
+name: Build PyMonitor for Unikraft
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "app.py"
+      - "main.py"
+      - "requirements.txt"
+      - "templates/**"
+      - "static/**"
+      - "Dockerfile"
+      - "Kraftfile"
+      - ".github/workflows/unikraft-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      UKC_TOKEN: ${{ secrets.UKC_TOKEN }}
+      UKC_METRO: sin
+      UNIKRAFT_PROFILE_ENV: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${UKC_TOKEN:-}" ]; then
+            echo "ERROR: Missing GitHub Secret UKC_TOKEN"
+            exit 1
+          fi
+          echo "Unikraft API token is present."
+
+      - name: Build and push PyMonitor image
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          docker run --rm \
+            -e UKC_TOKEN \
+            -e UKC_METRO \
+            -e UNIKRAFT_PROFILE_ENV \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace \
+            ghcr.io/unikraft-cloud/cli:latest \
+            build . \
+            --output index.unikraft.io/ddxsclo/pymonitor-tech-3.0:latest
