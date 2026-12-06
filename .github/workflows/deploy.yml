@@ -1,3 +1,4 @@
+
 name: Build PyMonitor for Unikraft
 
 on:
@@ -21,10 +22,11 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     env:
-      UNIKRAFT_PROFILE_ENV: "true"
       UKC_TOKEN: ${{ secrets.UKC_TOKEN }}
       UKC_METRO: sin
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,9 +35,27 @@ jobs:
         uses: unikraft/setup-action@v1
 
       - name: Verify credentials
+        shell: bash
         run: |
-          test -n "$UKC_TOKEN" || { echo "Missing GitHub secret UKC_TOKEN"; exit 1; }
+          set -euo pipefail
+          if [ -z "${UKC_TOKEN:-}" ]; then
+            echo "ERROR: GitHub Secret UKC_TOKEN is missing"
+            exit 1
+          fi
+          unikraft version
 
-      - name: Build and push image
+      - name: Login to Unikraft Cloud
+        shell: bash
         run: |
-          unikraft build . --output ggdbddhg/pymonitor-tech-3.0:latest
+          set -euo pipefail
+          printf '%s' "$UKC_TOKEN" | unikraft login \
+            --token - \
+            --organization ggdbddhg \
+            --no-browser
+
+      - name: Build and push PyMonitor image
+        shell: bash
+        run: |
+          set -euo pipefail
+          unikraft build . \
+            --output index.unikraft.io/ggdbddhg/pymonitor-tech-3.0:latest
