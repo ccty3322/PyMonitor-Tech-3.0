@@ -1,0 +1,41 @@
+name: Build PyMonitor for Unikraft
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "app.py"
+      - "main.py"
+      - "requirements.txt"
+      - "templates/**"
+      - "static/**"
+      - "Dockerfile"
+      - "Kraftfile"
+      - ".github/workflows/unikraft-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      UNIKRAFT_PROFILE_ENV: "true"
+      UKC_TOKEN: ${{ secrets.UKC_TOKEN }}
+      UKC_METRO: sin
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Unikraft CLI
+        uses: unikraft/setup-action@v1
+
+      - name: Verify credentials
+        run: |
+          test -n "$UKC_TOKEN" || { echo "Missing GitHub secret UKC_TOKEN"; exit 1; }
+
+      - name: Build and push image
+        run: |
+          unikraft build . --output ggdbddhg/pymonitor-tech-3.0:latest
